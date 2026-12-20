@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scroll_service_label">Horizon – scroll measurement</string>
+    <string name="scroll_service_description">Experimental Horizon feature. It only counts how many times and how fast the screen is scrolled, per day. Horizon reads no content, no text, and does not record which apps are used. The counters stay on the phone.</string>
+</resources>

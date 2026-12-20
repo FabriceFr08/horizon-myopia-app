@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scroll_service_label">Horizon – mesure du défilement</string>
+    <string name="scroll_service_description">Fonction expérimentale d\'Horizon. Compte uniquement le nombre et la vitesse des défilements d\'écran, par jour. Horizon ne lit aucun contenu, aucun texte et ne note pas les applications utilisées. Les compteurs restent sur le téléphone.</string>
+</resources>

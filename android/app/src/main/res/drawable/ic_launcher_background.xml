@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fond de l'icône : ciel du matin. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:angle="270"
+        android:startColor="#16407A"
+        android:centerColor="#2B6CB0"
+        android:endColor="#3FA7C9" />
+</shape>
