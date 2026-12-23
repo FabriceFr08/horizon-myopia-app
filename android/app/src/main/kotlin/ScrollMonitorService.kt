@@ -14,10 +14,19 @@ import java.util.Locale
  * Service d'accessibilité expérimental : il ne reçoit QUE les événements
  * « défilement » et n'en garde que des compteurs par jour (nombre, minutes
  * actives, rafales rapides, amplitude). Aucun contenu, aucun nom d'app.
+ *
+ * Pourquoi un service d'accessibilité ? C'est le seul moyen, sur Android,
+ * de savoir qu'un défilement a lieu dans une autre app. L'utilisateur doit
+ * l'activer lui-même dans Réglages > Accessibilité, et peut le couper à tout
+ * moment. Sa configuration (res/xml/scroll_service.xml) limite les
+ * événements reçus aux seuls défilements.
  */
 class ScrollMonitorService : AccessibilityService() {
 
+    /** Heure du dernier défilement compté, pour ignorer les doublons. */
     private var lastEventMs = 0L
+
+    /** Heures des défilements des 10 dernières secondes, pour repérer les rafales. */
     private val burst = ArrayDeque<Long>()
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
@@ -33,6 +42,7 @@ class ScrollMonitorService : AccessibilityService() {
         // Rafale : au moins 8 défilements en 10 secondes.
         burst.addLast(now)
         while (burst.isNotEmpty() && now - burst.first() > 10_000) burst.removeFirst()
+        // Égal à 8 (et non « au moins 8 ») : une rafale n'est comptée qu'une fois.
         val isBurst = burst.size == 8
 
         ScrollStats.record(this, now, delta, isBurst)
@@ -41,6 +51,11 @@ class ScrollMonitorService : AccessibilityService() {
     override fun onInterrupt() {}
 }
 
+/**
+ * Compteurs de défilement par jour, stockés dans les SharedPreferences de
+ * l'app sous des clés « aaaa-mm-jj:compteur ». Ils sont gardés 14 jours,
+ * puis effacés automatiquement.
+ */
 object ScrollStats {
     private const val PREFS = "horizon_scroll"
     private const val KEEP_DAYS = 14
@@ -48,6 +63,11 @@ object ScrollStats {
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private fun dayKey(ms: Long) = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date(ms))
 
+    /**
+     * Ajoute un défilement au jour en cours : +1 événement, l'amplitude en
+     * pixels, une rafale éventuelle, et +1 minute active si c'est le premier
+     * défilement de cette minute.
+     */
     fun record(ctx: Context, now: Long, deltaPx: Long, burst: Boolean) {
         val p = prefs(ctx)
         val day = dayKey(now)
@@ -86,6 +106,7 @@ object ScrollStats {
         return out
     }
 
+    /** Supprime les compteurs de plus de [KEEP_DAYS] jours. */
     private fun cleanup(ctx: Context) {
         val p = prefs(ctx)
         val cal = Calendar.getInstance()
@@ -99,8 +120,14 @@ object ScrollStats {
         e.apply()
     }
 
+    /** Efface tous les compteurs (bouton « Effacer » de l'écran Scroll). */
     fun clear(ctx: Context) = prefs(ctx).edit().clear().apply()
 
+    /**
+     * Vrai si l'utilisateur a activé le service dans les réglages
+     * d'accessibilité. Android stocke la liste des services actifs dans une
+     * seule chaîne, séparée par des « : », sous forme complète ou abrégée.
+     */
     fun isEnabled(ctx: Context): Boolean {
         val enabled = Settings.Secure.getString(
             ctx.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES

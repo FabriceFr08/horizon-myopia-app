@@ -8,6 +8,12 @@ import '../../state/providers.dart';
 import '../../l10n/tr.dart';
 
 /// Temps d'écran par jour et usage tard le soir (22 h – 6 h).
+///
+/// Les chiffres viennent d'Android (ScreenUsage.kt, via NativeBridge) et
+/// demandent l'« accès aux données d'utilisation », que l'utilisateur donne
+/// dans les réglages. On ne mesure que le temps écran allumé, jamais les
+/// apps utilisées. L'écran se met à jour en revenant des réglages
+/// (WidgetsBindingObserver), et les totaux sont copiés dans les mesures du jour.
 class NightUsageScreen extends ConsumerStatefulWidget {
   const NightUsageScreen({super.key});
 

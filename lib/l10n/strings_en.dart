@@ -80,10 +80,10 @@ const stringsEn = <String, String>{
       'Sustained scrolling',
   'Défilement intense':
       'Intense scrolling',
-  "Test d'acuité visuelle":
-      'Visual acuity test',
-  'Un dépistage de la vision de loin, œil par œil, à 3 mètres. Il aide à repérer un changement entre deux visites, mais ne remplace pas un examen par un professionnel de la vision.':
-      'A distance-vision screening, one eye at a time, at 3 metres. It helps spot a change between two visits, but does not replace an exam by an eye-care professional.',
+  'Contrôle rapide de la vue':
+      'Quick vision check',
+  'Un dépistage simple de la vision de loin, œil par œil, à 3 mètres. Il peut révéler qu’il est temps de consulter, mais il ne détecte pas tout et ne remplace pas un examen par un professionnel de la vision.':
+      'A simple distance-vision screening, one eye at a time, at 3 metres. It can show that it is time to see someone, but it does not catch everything and does not replace an exam by an eye-care professional.',
   'Conseillé tous les {0} jours pour ton profil.':
       'Recommended every {0} days for your profile.',
   'Taille de l’écran':
@@ -92,16 +92,16 @@ const stringsEn = <String, String>{
       'Calibrated. You can redo it if you change phones.',
   'À calibrer une fois avec une carte bancaire, pour des « E » à la bonne taille.':
       'Calibrate once with a bank card so the “E”s are the right size.',
-  'Commencer un test':
-      'Start a test',
+  'Commencer un contrôle':
+      'Start a check',
   'Mes résultats':
       'My results',
   'Aucun test pour l’instant.':
       'No tests yet.',
   'Œil droit : {0}   ·   Œil gauche : {1}':
       'Right eye: {0}   ·   Left eye: {1}',
-  'Distance non vérifiée par la caméra':
-      'Distance not checked by the camera',
+  'Distance de 3 m mesurée à pas':
+      '3 m distance measured by steps',
   'Reconnaissance vocale indisponible : une autre personne devra appuyer sur les flèches.':
       'Speech recognition unavailable: another person will need to tap the arrows.',
   'Préparer le test':
@@ -116,8 +116,8 @@ const stringsEn = <String, String>{
       '• Stand the phone upright, screen facing you, at eye level (against some books, for example).\n• Turn up the screen brightness; the room should be well lit.\n• If you wear glasses or contact lenses for distance, keep them on.\n• Find a spot 3 metres from the screen (about 4 big steps).',
   'Comment répondre ?':
       'How will you answer?',
-  'Dis la direction des branches du « E » : « en haut », « en bas », « à gauche », « à droite ».':
-      'Say which way the arms of the “E” point: “up”, “down”, “left”, “right”.',
+  'Le plus fiable : une autre personne, près du téléphone, appuie sur la flèche que tu indiques (en haut, en bas, à gauche, à droite). À voix haute, la reconnaissance vocale peut se tromper.':
+      'Most reliable: someone next to the phone taps the arrow you name (up, down, left, right). Out loud, voice recognition can make mistakes.',
   'À voix haute':
       'Out loud',
   'Une autre personne appuie':
@@ -152,10 +152,10 @@ const stringsEn = <String, String>{
       'I can’t see it',
   'Résultat':
       'Result',
-  'Ce résultat justifie de prendre rendez-vous avec un professionnel de la vision (ophtalmologiste ou optométriste). Ce n’est pas un diagnostic : beaucoup de causes simples peuvent l’expliquer.':
-      'This result is worth an appointment with an eye-care professional (ophthalmologist or optometrist). It is not a diagnosis: many simple causes can explain it.',
-  'Résultat dans la norme pour ce dépistage. Continue les bonnes habitudes et refais le test régulièrement.':
-      'Result within the normal range for this screening. Keep up the good habits and repeat the test regularly.',
+  'Ce résultat justifie de prendre rendez-vous avec un professionnel de la vision (ophtalmologiste ou optométriste). Ce n’est pas un diagnostic : beaucoup de causes simples peuvent l’expliquer.\n\nEt dans tous les cas, un examen complet de la vue au moins une fois par an.':
+      'This result is worth an appointment with an eye-care professional (ophthalmologist or optometrist). It is not a diagnosis: many simple causes can explain it.\n\nIn any case, have a full eye exam at least once a year.',
+  'Résultat dans la norme pour ce dépistage. Attention : ce contrôle ne détecte pas tout (myopie légère, astigmatisme, hypermétropie…).\n\nFais quand même un examen complet de la vue au moins une fois par an chez un professionnel.':
+      'Result within the normal range for this screening. Note: this check does not catch everything (mild myopia, astigmatism, farsightedness…).\n\nStill have a full eye exam at least once a year with a professional.',
   'La distance de 3 m n’a pas pu être vérifiée par la caméra : le résultat dépend de ta mise en place.':
       'The camera could not check the 3 m distance: the result depends on how you set up.',
   'Terminer':
@@ -470,8 +470,8 @@ const stringsEn = <String, String>{
       'Risk profile',
   'Aucun facteur de risque particulier signalé.':
       'No particular risk factor reported.',
-  "Test d'acuité conseillé tous les {0} jours.":
-      'Acuity test recommended every {0} days.',
+  'Contrôle rapide de la vue conseillé tous les {0} jours.':
+      'Quick vision check recommended every {0} days.',
   "Ce profil n'est pas un diagnostic. Seul un professionnel de la vision peut évaluer votre vue.":
       'This profile is not a diagnosis. Only an eye-care professional can assess your vision.',
   'Modifier mon passeport':
@@ -590,8 +590,8 @@ const stringsEn = <String, String>{
       'Change in time outdoors',
   '{0}{1} min / jour':
       '{0}{1} min / day',
-  "Tests d'acuité visuelle (dépistage à 3 m)":
-      'Visual acuity tests (3 m screening)',
+  'Contrôles rapides de la vue (dépistage à 3 m)':
+      'Quick vision checks (3 m screening)',
   'Date':
       'Date',
   'Distance vérifiée':
@@ -766,4 +766,10 @@ const stringsEn = <String, String>{
       'Lower the brightness, keep a lamp on and put the screen away before bed.',
   'Les rappels fonctionnent.':
       'Reminders are working.',
+  'Voix non initialisée':
+      'Voice not initialised',
+  'Environ 4 grands pas. Reste face à l’écran.\nLe test commence dans {0} s':
+      'About 4 big steps. Stay facing the screen.\nThe test starts in {0} s',
+  'Une autre personne appuie (conseillé)':
+      'Someone else taps (recommended)',
 };

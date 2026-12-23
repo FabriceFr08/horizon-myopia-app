@@ -11,6 +11,13 @@ import '../../state/providers.dart';
 import '../../l10n/tr.dart';
 
 /// Distance de lecture : la caméra avant estime la distance yeux-écran.
+///
+/// La mesure vient de FaceTracker (lib/services/face_tracker.dart) : une
+/// photo silencieuse par seconde, analysée sur le téléphone puis effacée.
+/// La valeur affichée est la moyenne des 3 dernières mesures, corrigée par
+/// la calibration (distanceCalibrationProvider). Seuils : moins de 30 cm,
+/// trop près (vibration) ; 40 cm ou plus, idéal. En fin de séance, la
+/// distance moyenne est enregistrée dans les mesures du jour.
 class DistanceScreen extends ConsumerStatefulWidget {
   const DistanceScreen({super.key});
 

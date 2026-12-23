@@ -20,14 +20,23 @@ import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 
 /**
- * Activité principale. Elle expose à Flutter :
- *  - le capteur de lumière ambiante (canal "horizon/light") ;
- *  - le temps d'écran du téléphone, les rappels et les autorisations
- *    (canal "horizon/native").
+ * Activité principale. L'interface est écrite en Flutter (Dart) ; cette
+ * classe lui donne accès à ce que seul Android sait faire, par deux canaux :
+ *  - "horizon/light" (EventChannel) : flux continu du capteur de lumière
+ *    ambiante, en lux ;
+ *  - "horizon/native" (MethodChannel) : appels ponctuels pour le temps
+ *    d'écran, les rappels, les autorisations, la caméra et le suivi du scroll.
+ *
+ * Côté Dart, ces canaux sont utilisés par lib/platform/native_bridge.dart.
+ * Aucune donnée ne quitte le téléphone : tout est renvoyé à Flutter et
+ * stocké dans la base locale.
  */
 class HorizonActivity : FlutterActivity() {
 
+    /** Réponse en attente pendant que la fenêtre d'autorisation est ouverte. */
     private var pendingPermissionResult: MethodChannel.Result? = null
+
+    /** Écouteur du capteur de lumière, actif seulement quand Flutter écoute. */
     private var lightListener: SensorEventListener? = null
 
     private fun sensorManager(): SensorManager =
@@ -37,6 +46,7 @@ class HorizonActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
 
+        // Chaque nom de méthode correspond à une fonction de NativeBridge (Dart).
         MethodChannel(messenger, "horizon/native").setMethodCallHandler { call, result ->
             when (call.method) {
                 "hasLightSensor" ->
@@ -49,6 +59,10 @@ class HorizonActivity : FlutterActivity() {
                     result.success(null)
                 }
 
+                // Temps d'écran par jour, dont la part « de nuit » (par défaut
+                // de 22 h à 6 h). Nécessite l'accès aux données d'utilisation,
+                // une autorisation spéciale que l'utilisateur donne dans les
+                // réglages (voir openUsageAccessSettings).
                 "screenUsage" -> {
                     val days = call.argument<Int>("days") ?: 7
                     val nightStart = call.argument<Int>("nightStartHour") ?: 22
@@ -64,6 +78,8 @@ class HorizonActivity : FlutterActivity() {
 
                 "requestNotificationPermission" -> requestNotificationPermission(result)
 
+                // Enregistre les réglages des rappels (avec les textes déjà
+                // traduits par Flutter) et programme les alarmes Android.
                 "scheduleReminders" -> {
                     val args = call.arguments as? Map<*, *> ?: emptyMap<String, Any?>()
                     Reminders.saveAndSchedule(this, args)
@@ -75,6 +91,8 @@ class HorizonActivity : FlutterActivity() {
                     result.success(null)
                 }
 
+                // Densité réelle de l'écran, pour estimer la taille des « E »
+                // du contrôle de la vue avant toute calibration.
                 "screenDpi" -> {
                     val dm = resources.displayMetrics
                     result.success(mapOf("xdpi" to dm.xdpi.toDouble(), "ydpi" to dm.ydpi.toDouble()))
@@ -82,6 +100,8 @@ class HorizonActivity : FlutterActivity() {
 
                 "frontCameraOptics" -> result.success(frontCameraOptics())
 
+                // Suivi du scroll : il repose sur un service d'accessibilité
+                // (ScrollMonitorService) que l'utilisateur active lui-même.
                 "scrollMonitorEnabled" -> result.success(ScrollStats.isEnabled(this))
 
                 "openAccessibilitySettings" -> {
@@ -100,6 +120,9 @@ class HorizonActivity : FlutterActivity() {
             }
         }
 
+        // Capteur de lumière : on ne l'écoute que lorsqu'un écran Flutter
+        // s'abonne (audit d'éclairage, banque de lumière), pour économiser
+        // la batterie, et on l'arrête dès qu'il se désabonne.
         EventChannel(messenger, "horizon/light").setStreamHandler(
             object : EventChannel.StreamHandler {
                 override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
@@ -126,12 +149,19 @@ class HorizonActivity : FlutterActivity() {
         )
     }
 
+    /** Arrête l'écoute du capteur de lumière, s'il était écouté. */
     private fun stopLight() {
         lightListener?.let { sensorManager().unregisterListener(it) }
         lightListener = null
     }
 
-    /** Focale et taille du capteur de la caméra avant (pour estimer les distances). */
+    /**
+     * Focale et taille du capteur de la caméra avant, lues dans les
+     * caractéristiques Camera2. Elles servent à convertir l'écart entre les
+     * yeux, mesuré en pixels sur la photo, en distance réelle (voir
+     * lib/services/face_tracker.dart). Renvoie null si le téléphone ne les
+     * fournit pas : Flutter utilise alors un champ de vision typique.
+     */
     private fun frontCameraOptics(): Map<String, Any>? {
         return try {
             val cm = getSystemService(Context.CAMERA_SERVICE) as CameraManager
@@ -153,6 +183,11 @@ class HorizonActivity : FlutterActivity() {
         }
     }
 
+    /**
+     * Vrai si l'utilisateur a autorisé Horizon à lire les données
+     * d'utilisation (Réglages > Accès aux données d'utilisation). Ce n'est
+     * pas une autorisation classique : elle se vérifie via AppOpsManager.
+     */
     private fun hasUsageAccess(): Boolean {
         val appOps = getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
         val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -168,6 +203,11 @@ class HorizonActivity : FlutterActivity() {
         return mode == AppOpsManager.MODE_ALLOWED
     }
 
+    /**
+     * Demande l'autorisation d'afficher des notifications (obligatoire depuis
+     * Android 13). La réponse arrive plus tard dans onRequestPermissionsResult,
+     * d'où la réponse Flutter gardée en attente.
+     */
     private fun requestNotificationPermission(result: MethodChannel.Result) {
         if (Build.VERSION.SDK_INT < 33 ||
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==

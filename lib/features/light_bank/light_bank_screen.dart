@@ -11,6 +11,13 @@ import '../../state/providers.dart';
 import '../../l10n/tr.dart';
 
 /// Banque de lumière : le temps passé dehors, à la lumière du jour.
+///
+/// L'objectif est de 2 h par jour, le facteur protecteur contre la myopie le
+/// mieux documenté. Deux façons de compter : « Je sors » lance un chrono
+/// (qui continue app fermée, voir outdoorSessionProvider), ou l'ajout d'une
+/// sortie déjà faite (+10, +20, +30, +60 min). Le total est enregistré dans
+/// les mesures du jour (metricsRepository). Le capteur de lumière, s'il
+/// existe, indique en direct si l'on est vraiment dehors (plus de 1 000 lux).
 class LightBankScreen extends ConsumerStatefulWidget {
   const LightBankScreen({super.key});
 

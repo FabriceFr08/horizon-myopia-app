@@ -8,6 +8,11 @@ import '../common/choice_group.dart';
 import '../../l10n/tr.dart';
 
 /// Réglage des rappels (notifications locales).
+///
+/// Les réglages (pauses 20-20-20, fréquence, plage horaire, lumière du jour,
+/// rappel du soir) sont enregistrés par reminderSettingsProvider puis
+/// transmis à Android (Reminders.kt), qui programme les alarmes. Les textes
+/// des notifications sont envoyés déjà traduits, dans la langue de l'app.
 class RemindersScreen extends ConsumerStatefulWidget {
   const RemindersScreen({super.key});
 

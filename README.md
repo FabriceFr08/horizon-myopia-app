@@ -1,152 +1,126 @@
-# Horizon — app de prévention de la myopie
+![Horizon — prévenir la myopie, au quotidien](docs/banniere.png)
 
-Étape 1 : base de l'app, passeport de risque, accueil (score du jour),
-rapport partageable en PDF, profil. Les outils caméra et capteurs arrivent
-aux étapes suivantes.
+# Horizon
 
-## 1. Installer Flutter sur Ubuntu (une seule fois)
+**Une app Android pour prévenir la myopie au quotidien.** Horizon mesure les habitudes qui comptent pour la santé visuelle (lumière du jour, distance de lecture, pauses, écrans le soir) et aide à les améliorer, avec des outils simples et sans rien envoyer sur Internet.
 
-```bash
-sudo snap install flutter --classic
-flutter --version          # le premier lancement télécharge le SDK Dart
-flutter doctor             # liste ce qui manque
-```
+> Horizon n'est pas un dispositif médical et ne pose aucun diagnostic. Elle ne remplace pas un examen par un professionnel de la vision (ophtalmologiste, optométriste).
 
-Si `flutter doctor` signale un problème Android :
+*English summary: Horizon is an Android app (Flutter) that helps prevent myopia by measuring daily visual habits (outdoor light, reading distance, 20-20-20 breaks, late-night screen time) entirely on the device. The interface is available in French and English.*
 
-- **Android SDK introuvable** : installe Android Studio
-  (`sudo snap install android-studio --classic`), ouvre-le une fois et laisse
-  l'assistant installer le SDK. Puis, si besoin :
-  `flutter config --android-sdk ~/Android/Sdk`
-- **Licences Android non acceptées** : `flutter doctor --android-licenses`
-  (réponds `y` à chaque question).
+---
 
-Relance `flutter doctor` jusqu'à avoir une coche verte sur « Flutter » et
-« Android toolchain ». Les lignes Chrome, Linux desktop ou Xcode peuvent
-rester en erreur : on ne les utilise pas.
+## Pourquoi Horizon ?
 
-## 2. Générer la partie Android du projet (une seule fois)
+La myopie progresse partout dans le monde, et nos habitudes y jouent un rôle : beaucoup de vision de près, peu de lumière du jour, des écrans tard le soir. Une partie de ces facteurs se corrige au quotidien.
 
-Dans ce dossier :
+Le projet est né d'une étude que j'ai menée en fin de formation auprès de 51 participants :
 
-```bash
-cd ~/Documents/Projet/horizon
-flutter create . --project-name horizon --org com.horizonapp --platforms=android
-flutter pub get
-```
+| Constat | Résultat |
+|---|---|
+| Participants myopes (diagnostic confirmé par un ophtalmologiste) | **54,9 %** |
+| Pauses visuelles régulières | **3,9 %** seulement |
+| Plus de 4 h d'écran par jour | **76,5 %** |
+| Téléphone dans le noir chaque soir | **35,3 %** |
+| Moins d'1 h par jour à l'extérieur | **25,4 %** |
+| Consultation seulement en cas de gêne | **48 %** |
 
-`flutter create .` ajoute le dossier `android/` sans toucher au code dans
-`lib/`.
+Ces chiffres décrivent un petit échantillon et ne se généralisent pas à toute la population. Ils montrent un écart net entre les recommandations et les habitudes réelles. Horizon cherche à réduire cet écart.
 
-## 3. Lancer l'app sur ton téléphone Android
+## Fonctionnalités
 
-1. Sur le téléphone : **Paramètres → À propos du téléphone**, touche 7 fois
-   « Numéro de build » pour activer les options développeur.
-2. **Options développeur → Débogage USB** : active-le.
-3. Branche le téléphone en USB et accepte l'autorisation qui s'affiche.
-4. Sur l'ordinateur :
+| | Outil | Ce qu'il fait |
+|---|---|---|
+| ☀️ | **Banque de lumière** | Compte le temps passé dehors (objectif : 2 h par jour). Le capteur de lumière indique si l'on est vraiment à la lumière du jour. |
+| 📏 | **Distance de lecture** | La caméra avant estime la distance entre les yeux et l'écran ; le téléphone vibre sous 30 cm. |
+| 💡 | **Audit d'éclairage** | Le capteur de lumière mesure l'éclairement du coin lecture, en lux (cible : 500 lux). |
+| ⏱️ | **Pause 20-20-20** | Toutes les 20 min, regarder à 6 m pendant 20 s. Pause guidée, vérifiée par la caméra. |
+| 🌙 | **Usage nocturne** | Temps d'écran par jour, dont la part après 22 h. |
+| 📜 | **Score de défilement** *(expérimental)* | Mesure le rythme du scroll, sans lire aucun contenu. |
+| 🔔 | **Rappels** | Pauses, lumière du jour et rappel du soir, aux heures choisies. |
+| 🏆 | **Défis de la semaine** | Cinq défis pour transformer les conseils en habitudes. |
+| 👁️ | **Contrôle rapide de la vue** | Dépistage simple de la vision de loin à 3 m, avec des « E » à la bonne taille après calibration de l'écran. |
+| 📄 | **Rapport PDF** | Résumé des habitudes sur 7 ou 30 jours, à partager avec son professionnel de la vision. |
 
-```bash
-flutter devices   # le téléphone doit apparaître
-flutter run
-```
+Au démarrage, un **passeport de risque** (six questions, environ une minute) adapte les conseils au profil de chacun. L'accueil résume la journée par un **score de santé visuelle** de 0 à 100.
 
-La première compilation prend plusieurs minutes. Ensuite, pendant que l'app
-tourne, appuie sur `r` dans le terminal pour recharger après une
-modification.
+L'app propose les thèmes clair, sombre et noir (pour les écrans OLED), en français ou en anglais.
 
-## 4. Lancer les tests
+## Captures d'écran
 
-```bash
-flutter test
-```
+| Accueil | Lumière du jour | Distance de lecture | Éclairage |
+|---|---|---|---|
+| ![Accueil](docs/captures/accueil.png) | ![Banque de lumière](docs/captures/lumiere.png) | ![Distance de lecture](docs/captures/distance.png) | ![Audit d'éclairage](docs/captures/eclairage.png) |
 
-## En cas d'erreur
+| Usage nocturne | Rappels | Défis | Rapport |
+|---|---|---|---|
+| ![Usage nocturne](docs/captures/usage-nocturne.png) | ![Rappels](docs/captures/rappels.png) | ![Défis](docs/captures/defis.png) | ![Rapport](docs/captures/rapport.png) |
 
-Copie le message d'erreur complet (les dernières lignes du terminal) et
-envoie-le dans la conversation : je corrige.
+*Sur la capture de la distance de lecture, l'aperçu de la caméra a été masqué.*
 
-## Pour essayer sans capteurs
+## Vie privée
 
-Onglet **Profil → Remplir avec des données de démonstration** : 30 jours
-fictifs pour voir l'accueil et le rapport.
+- **Tout reste sur le téléphone.** Les mesures sont stockées dans une base locale. L'app ne demande pas l'autorisation d'accès à Internet.
+- **La caméra ne garde aucune image.** Une photo silencieuse par seconde est analysée sur le téléphone (ML Kit), puis effacée aussitôt.
+- **Le temps d'écran est mesuré sans savoir quelles apps sont utilisées** : seuls les allumages et extinctions de l'écran sont pris en compte.
+- **Le suivi du scroll ne lit aucun contenu** : il ne reçoit que les événements « défilement » et n'en garde que des compteurs par jour.
+- **Le rapport n'est partagé que par l'utilisateur**, avec la personne de son choix.
 
-## Organisation du code
+## Comment ça marche
+
+- **Distance de lecture** : la détection de visage repère les deux yeux. Leur écart moyen étant d'environ 62 mm, l'écart mesuré en pixels et la focale de la caméra donnent la distance. Une calibration à 40 cm, mesurés avec une règle, corrige les écarts propres à chaque personne et à chaque téléphone.
+- **Éclairage et lumière du jour** : lecture du capteur de lumière ambiante. Un capteur de téléphone donne un ordre de grandeur, pas une mesure de laboratoire.
+- **Temps d'écran** : événements « écran allumé / éteint » d'Android (`UsageStatsManager`), découpés minute par minute pour séparer le jour du soir.
+- **Contrôle de la vue** : « E » orientés selon une progression logMAR. Leur taille est calculée pour 3 m à partir de la taille réelle de l'écran, mesurée avec une carte au format bancaire.
+
+## Technologies
+
+- **Flutter / Dart**, avec Riverpod pour l'état de l'app et SQLite (`sqflite`) pour les données locales
+- **Kotlin** pour les fonctions propres à Android : capteur de lumière, temps d'écran, alarmes de rappel, service d'accessibilité
+- **Google ML Kit** pour la détection de visage, et le paquet `camera`
+- **`pdf` / `printing`** pour le rapport
 
 ```
 lib/
-  main.dart, app.dart        démarrage, choix passeport / app
-  core/theme.dart            couleurs et style
-  domain/                    logique pure, testée (risque, score, rapport)
-  data/                      base locale SQLite, accès aux données
-  state/providers.dart       état de l'app (Riverpod)
-  features/                  écrans : onboarding, home, report, profile…
-test/                        tests automatiques
-assets/fonts/                police Noto Sans (accents dans le PDF)
+  domain/      logique pure et testée : score, profil de risque, défis, contrôle de la vue
+  data/        base SQLite et accès aux données
+  services/    caméra et détection de visage
+  platform/    lien avec le code Android
+  state/       état partagé (Riverpod)
+  features/    les écrans
+  l10n/        traduction anglaise
+android/app/src/main/kotlin/   code Android natif
+test/                          tests automatiques
 ```
 
-Les points et seuils du passeport de risque (`lib/domain/risk_profile.dart`)
-sont provisoires et doivent être validés avec des professionnels de la vision.
+## Installer et lancer
 
-## Fonctions par étape
-
-| Étape | Contenu |
-|---|---|
-| 1 | Passeport de risque, accueil et score du jour, rapport PDF partageable |
-| 2 | Banque de lumière, pause 20-20-20, audit d'éclairage, usage nocturne, rappels |
-| 3 | Distance de lecture (caméra), pause vérifiée, test d'acuité à 3 m |
-| 4 | Défis de la semaine, score de défilement (expérimental), mode Recherche |
-
-Bibliothèques ajoutées à l'étape 3 :
+Prérequis : Flutter 3.22 ou plus récent, Android Studio (SDK Android) et un téléphone Android (Android 9 ou plus récent conseillé : le temps d’écran en dépend).
 
 ```bash
-flutter pub add camera google_mlkit_face_detection speech_to_text
+git clone https://github.com/FabriceFr08/horizon-myopia-app.git
+cd horizon-myopia-app
+flutter pub get
+flutter run                  # sur un téléphone branché en USB
+flutter build apk --release  # pour générer l'APK
+flutter test                 # tests automatiques
 ```
 
-## Apparence et langue
+Le [guide de développement](docs/DEVELOPPEMENT.md) détaille l'installation sur Ubuntu, la configuration du téléphone et les erreurs fréquentes.
 
-Dans Profil → Apparence et langue :
+## Limites et suite du projet
 
-- **Thème** : automatique (comme le téléphone), clair, sombre ou noir pur.
-  Le test d'acuité reste toujours en noir sur blanc (norme du test).
-- **Langue** : celle du téléphone, français ou anglais.
+- Les seuils du passeport de risque sont **provisoires** et doivent être validés avec des professionnels de la vision.
+- Les mesures (distance, lux, contrôle de la vue) sont des **estimations** qui dépendent du téléphone et des conditions.
+- Le contrôle de la vue **ne détecte pas tout** : myopie légère, astigmatisme ou hypermétropie peuvent passer inaperçus.
+- **À venir** : un mode Recherche (participation volontaire et anonyme à une étude, déjà préparé dans le code mais désactivé), une version iOS et une évaluation avec des utilisateurs.
 
-Traduction : le français est la langue source. Chaque texte passe par
-`tr('…')` (`lib/l10n/tr.dart`) ; l'anglais est dans
-`lib/l10n/strings_en.dart`. Un texte absent du dictionnaire reste en
-français. Pour ajouter une langue (l'arabe, par exemple), créer un
-dictionnaire sur le même modèle et l'ajouter dans `tr.dart`.
+Vos retours sont les bienvenus : ouvrez une *issue* ou écrivez-moi.
 
-## Mode Recherche (Supabase)
+## Auteur
 
-0. Passer `researchModeEnabled` à `true` dans `lib/research/research_service.dart` et décommenter la permission INTERNET dans `AndroidManifest.xml`.
-1. Créer un projet sur supabase.com, puis exécuter `supabase/schema.sql`
-   dans l'éditeur SQL. L'application peut seulement **ajouter** des lignes ;
-   seule la clé de service (côté chercheurs) permet de les lire.
-2. Lancer l'app avec l'adresse et la clé publique du projet :
+**Komlan Fabrice ESSOVI**, opticien-optométriste et ingénieur logiciel, passionné de santé numérique, de technologies ophtalmiques et d'imagerie de l'œil.
 
-   ```bash
-   flutter run --dart-define=SUPABASE_URL=https://xxxx.supabase.co \
-               --dart-define=SUPABASE_ANON_KEY=xxxx
-   ```
+## Licence
 
-   Sans ces valeurs, le mode Recherche s'affiche mais n'envoie rien.
-3. Analyse : exporter les tables `participants` et `daily_aggregates` en CSV,
-   puis :
-
-   ```bash
-   pip install pandas statsmodels
-   python research/analysis.py participants.csv daily_aggregates.csv
-   python research/analysis.py --demo   # données fictives, pour tester
-   ```
-
-Avant toute ouverture au public : avis d'un comité d'éthique, déclaration
-à la CNDP (loi 09-08), et note d'information validée.
-
-## Points d'attention pour la publication
-
-- **Score de défilement** : il repose sur un service d'accessibilité.
-  Google Play encadre strictement cet usage ; la fonction devra sans doute
-  rester réservée à une version « recherche » distribuée hors Play Store.
-- **Test d'acuité** : outil de dépistage, pas un dispositif médical. Ne pas
-  le présenter comme un diagnostic.
+Code distribué sous licence MIT : voir [LICENSE](LICENSE).

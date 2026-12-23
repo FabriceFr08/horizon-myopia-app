@@ -20,12 +20,12 @@ class AcuityScreen extends ConsumerWidget {
     final interval = ref.watch(riskAssessmentProvider)?.acuityTestIntervalDays;
 
     return Scaffold(
-      appBar: AppBar(title: Text(tr("Test d'acuité visuelle"))),
+      appBar: AppBar(title: Text(tr('Contrôle rapide de la vue'))),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
           Text(
-            tr('Un dépistage de la vision de loin, œil par œil, à 3 mètres. Il aide à repérer un changement entre deux visites, mais ne remplace pas un examen par un professionnel de la vision.'),
+            tr('Un dépistage simple de la vision de loin, œil par œil, à 3 mètres. Il peut révéler qu’il est temps de consulter, mais il ne détecte pas tout et ne remplace pas un examen par un professionnel de la vision.'),
             style: text.bodyMedium,
           ),
           if (interval != null) ...[
@@ -49,7 +49,7 @@ class AcuityScreen extends ConsumerWidget {
           const SizedBox(height: 16),
           FilledButton.icon(
             icon: const Icon(Icons.visibility),
-            label: Text(tr('Commencer un test')),
+            label: Text(tr('Commencer un contrôle')),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const AcuityTestScreen()),
             ),
@@ -65,8 +65,7 @@ class AcuityScreen extends ConsumerWidget {
                 child: ListTile(
                   title: Text(formatDate(r.takenAt)),
                   subtitle: Text(
-                    tr('Œil droit : {0}   ·   Œil gauche : {1}', [acuityLabel(r.rightLogMar), acuityLabel(r.leftLogMar)]) +
-                        (r.distanceVerified ? '' : '\n${tr('Distance non vérifiée par la caméra')}'),
+                    tr('Œil droit : {0}   ·   Œil gauche : {1}', [acuityLabel(r.rightLogMar), acuityLabel(r.leftLogMar)]),
                   ),
                   trailing: acuitySuggestsConsultation(r.rightLogMar, r.leftLogMar)
                       ? Icon(Icons.info_outline,

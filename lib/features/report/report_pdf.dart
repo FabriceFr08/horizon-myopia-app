@@ -11,6 +11,11 @@ import '../../domain/risk_profile.dart';
 import '../../l10n/tr.dart';
 
 /// Construit le rapport PDF que l'utilisateur peut partager lui-même.
+///
+/// Mise en page A4 avec le paquet « pdf » : en-tête, période, tableau des
+/// moyennes, profil de risque, contrôles de la vue, puis un rappel que le
+/// rapport n'est pas un diagnostic. Les textes passent par tr() : le PDF
+/// est dans la langue choisie dans l'app.
 Future<Uint8List> buildReportPdf({
   required ReportSummary summary,
   required List<DailyMetrics> days,
@@ -70,7 +75,7 @@ Future<Uint8List> buildReportPdf({
               tr('{0}{1} min / jour', [summary.outdoorTrend! >= 0 ? '+' : '', summary.outdoorTrend])),
         if (acuity.isNotEmpty) ...[
           pw.SizedBox(height: 16),
-          pw.Text(tr("Tests d'acuité visuelle (dépistage à 3 m)"),
+          pw.Text(tr('Contrôles rapides de la vue (dépistage à 3 m)'),
               style: const pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold)),
           pw.SizedBox(height: 6),
           pw.TableHelper.fromTextArray(

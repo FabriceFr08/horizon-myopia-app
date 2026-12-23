@@ -20,6 +20,12 @@ import java.util.Locale
 /**
  * Rappels locaux : pauses 20-20-20, lumière du jour, rappel du soir.
  * Tout est calculé sur le téléphone ; aucune donnée n'est envoyée.
+ *
+ * Fonctionnement : Flutter envoie les réglages (saveAndSchedule), qui sont
+ * gardés dans des SharedPreferences ; AlarmManager réveille ensuite
+ * ReminderReceiver aux heures prévues, même si l'app est fermée. Les alarmes
+ * sont « inexactes » : Android peut les décaler de quelques minutes pour
+ * économiser la batterie, ce qui est sans importance ici.
  */
 object Reminders {
     private const val CHANNEL_ID = "horizon_reminders"
@@ -35,10 +41,15 @@ object Reminders {
     private const val NOTIF_NIGHT = 1003
     private const val NOTIF_TEST = 1004
 
+    /** Objectif de lumière du jour : 2 h par jour, comme dans le reste de l'app. */
     private const val OUTDOOR_GOAL_MINUTES = 120
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
+    /**
+     * Textes par défaut (en français). Ils servent tant que Flutter n'a pas
+     * envoyé les textes dans la langue choisie par l'utilisateur.
+     */
     private val defaults = mapOf(
         "channel" to "Rappels Horizon",
         "pauseTitle" to "Pause 20-20-20",
@@ -51,6 +62,7 @@ object Reminders {
         "testBody" to "Les rappels fonctionnent.",
     )
 
+    /** Texte d'une notification : version traduite enregistrée, sinon défaut. */
     private fun label(ctx: Context, key: String): String =
         prefs(ctx).getString("text_$key", null) ?: defaults[key] ?: ""
 
@@ -62,6 +74,11 @@ object Reminders {
     private fun bool(m: Map<*, *>, k: String, d: Boolean) = m[k] as? Boolean ?: d
     private fun int(m: Map<*, *>, k: String, d: Int) = (m[k] as? Number)?.toInt() ?: d
 
+    /**
+     * Enregistre les réglages reçus de Flutter (rappels actifs, fréquence,
+     * plage horaire, heures des rappels, textes traduits), puis reprogramme
+     * les alarmes.
+     */
     fun saveAndSchedule(ctx: Context, config: Map<*, *>) {
         prefs(ctx).edit()
             .putBoolean("pauses", bool(config, "pauses", false))
@@ -101,6 +118,10 @@ object Reminders {
         daily(ctx, am, ACTION_NIGHT, 3, p.getBoolean("night", false), p.getInt("nightHour", 22))
     }
 
+    /**
+     * Programme (ou annule, si [enabled] est faux) une alarme quotidienne à
+     * [hour] h. Si l'heure est déjà passée aujourd'hui, elle part demain.
+     */
     private fun daily(ctx: Context, am: AlarmManager, action: String, code: Int, enabled: Boolean, hour: Int) {
         val pi = alarmIntent(ctx, action, code)
         am.cancel(pi)
@@ -114,6 +135,10 @@ object Reminders {
         am.setInexactRepeating(AlarmManager.RTC_WAKEUP, cal.timeInMillis, AlarmManager.INTERVAL_DAY, pi)
     }
 
+    /**
+     * Intention qui réveille ReminderReceiver avec [action]. Le [code] doit
+     * être unique par alarme, sinon Android confondrait deux alarmes.
+     */
     private fun alarmIntent(ctx: Context, action: String, code: Int): PendingIntent {
         val i = Intent(ctx, ReminderReceiver::class.java).setAction(action)
         return PendingIntent.getBroadcast(
@@ -123,6 +148,11 @@ object Reminders {
 
     // ---- Réactions aux alarmes ----
 
+    /**
+     * Rappel de pause : envoyé seulement pendant la plage horaire choisie et
+     * si l'écran est allumé (inutile de rappeler une pause à quelqu'un qui
+     * n'utilise pas son téléphone). Le bouton « C'est fait » compte la pause.
+     */
     fun onPauseAlarm(ctx: Context) {
         val p = prefs(ctx)
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
@@ -137,6 +167,7 @@ object Reminders {
         notify(ctx, NOTIF_PAUSE, label(ctx, "pauseTitle"), label(ctx, "pauseBody"), action)
     }
 
+    /** Rappel de lumière du jour : seulement si l'objectif de 2 h n'est pas atteint. */
     fun onOutdoorAlarm(ctx: Context) {
         val minutes = HorizonDb.outdoorMinutesToday(ctx)
         if (minutes >= OUTDOOR_GOAL_MINUTES) return
@@ -148,15 +179,18 @@ object Reminders {
         )
     }
 
+    /** Rappel du soir : baisser la luminosité, allumer une lampe, poser l'écran. */
     fun onNightAlarm(ctx: Context) {
         notify(ctx, NOTIF_NIGHT, label(ctx, "nightTitle"), label(ctx, "nightBody"), null)
     }
 
+    /** Bouton « C'est fait » : +1 pause dans la base, et la notification disparaît. */
     fun onPauseDone(ctx: Context) {
         HorizonDb.addPause(ctx)
         manager(ctx).cancel(NOTIF_PAUSE)
     }
 
+    /** Notification de test, pour vérifier que les rappels s'affichent bien. */
     fun showTest(ctx: Context) {
         notify(ctx, NOTIF_TEST, "Horizon", label(ctx, "testBody"), null)
     }
@@ -191,6 +225,7 @@ object Reminders {
     }
 }
 
+/** Reçoit les alarmes programmées par Reminders et déclenche le bon rappel. */
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
@@ -209,7 +244,11 @@ class BootReceiver : BroadcastReceiver() {
     }
 }
 
-/** Accès direct (lecture/écriture minimale) à la base locale de l'app. */
+/**
+ * Accès direct (lecture/écriture minimale) à la base locale de l'app.
+ * Les rappels peuvent se déclencher app fermée, sans Flutter : on lit donc
+ * la base SQLite (créée par lib/data/app_database.dart) directement ici.
+ */
 object HorizonDb {
     private fun open(ctx: Context): SQLiteDatabase? {
         val file = ctx.getDatabasePath("horizon.db")

@@ -15,7 +15,18 @@ import java.util.Locale
  */
 object ScreenUsage {
 
+    /**
+     * Minutes d'écran allumé pour chacun des [days] derniers jours (aujourd'hui
+     * compris), dont les minutes passées entre [nightStart] et [nightEnd] heures.
+     *
+     * On utilise les événements SCREEN_INTERACTIVE / SCREEN_NON_INTERACTIVE
+     * plutôt que le temps passé dans chaque app : on mesure ainsi le temps
+     * réel devant l'écran, sans jamais savoir quelles apps sont utilisées.
+     * Une période à cheval sur deux jours ou sur 22 h est découpée minute
+     * par minute, pour être comptée au bon endroit.
+     */
     fun compute(context: Context, days: Int, nightStart: Int, nightEnd: Int): List<Map<String, Any>> {
+        // Ces événements n'existent qu'à partir d'Android 9.
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return emptyList()
 
         val usm = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
@@ -93,6 +104,7 @@ object ScreenUsage {
         }
     }
 
+    /** Vrai si [hour] est dans la plage de nuit, y compris quand elle passe minuit (22 h → 6 h). */
     private fun isNight(hour: Int, start: Int, end: Int): Boolean =
         if (start > end) hour >= start || hour < end else hour in start until end
 }

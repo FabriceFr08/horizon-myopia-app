@@ -10,6 +10,12 @@ import '../../state/providers.dart';
 import '../../l10n/tr.dart';
 
 /// Audit d'éclairage : mesure la lumière du coin lecture avec le capteur.
+///
+/// Le téléphone posé à plat, le capteur de lumière ambiante (canal natif
+/// « horizon/light ») donne l'éclairement en lux. La cible pour lire est de
+/// 500 lux, valeur courante des recommandations pour le travail de près.
+/// La mesure enregistrée compte pour le défi « Coin lecture éclairé ».
+/// Un capteur de téléphone n'est pas un luxmètre : c'est un ordre de grandeur.
 class LightingAuditScreen extends ConsumerStatefulWidget {
   const LightingAuditScreen({super.key});
 

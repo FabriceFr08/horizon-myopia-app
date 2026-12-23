@@ -9,6 +9,11 @@ import '../../state/providers.dart';
 import '../../l10n/tr.dart';
 
 /// Défis de la semaine, calculés à partir des mesures.
+///
+/// Les cinq défis (lumière du jour, pauses, soirées calmes, bonne distance,
+/// coin lecture éclairé) sont évalués par lib/domain/challenges.dart sur les
+/// mesures des jours passés (lastDaysMetricsProvider). Rien n'est stocké à
+/// part : tout se recalcule à partir des mesures, ce qui évite les incohérences.
 class ChallengesScreen extends ConsumerWidget {
   const ChallengesScreen({super.key});
 

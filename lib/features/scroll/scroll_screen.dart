@@ -6,6 +6,13 @@ import '../../platform/native_bridge.dart';
 import '../../l10n/tr.dart';
 
 /// Score de défilement (expérimental, Android).
+///
+/// Les compteurs viennent du service d'accessibilité ScrollMonitorService
+/// (Kotlin), que l'utilisateur active lui-même dans les réglages : nombre de
+/// défilements, minutes actives et rafales, par jour, sans aucun contenu.
+/// Le score (lib/domain/scroll_score.dart) vaut 100 pour un défilement calme
+/// et baisse avec le rythme et les rafales. L'écran se met à jour en
+/// revenant des réglages d'accessibilité.
 class ScrollScreen extends StatefulWidget {
   const ScrollScreen({super.key});
 

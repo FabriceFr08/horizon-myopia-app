@@ -63,7 +63,7 @@ class ToolsScreen extends StatelessWidget {
                 tr('Expérimental : ta façon de faire défiler'), const ScrollScreen()),
           ]),
           section(tr('Ma vue'), [
-            _Tool(Icons.visibility_rounded, Brand.acuity, tr("Test d'acuité visuelle"),
+            _Tool(Icons.visibility_rounded, Brand.acuity, tr('Contrôle rapide de la vue'),
                 tr('Vision de loin, œil par œil, à 3 m'), const AcuityScreen()),
             _Tool(Icons.notifications_rounded, Brand.reminders, tr('Rappels'),
                 tr('Pauses, sorties, soirée'), const RemindersScreen()),

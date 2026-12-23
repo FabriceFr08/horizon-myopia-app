@@ -7,7 +7,13 @@ import '../../state/providers.dart';
 import 'report_pdf.dart';
 import '../../l10n/tr.dart';
 
-/// Rapport : résumé d'une période, partageable en PDF à tout moment.
+/// Rapport : résumé d'une période (aujourd'hui, 7 ou 30 jours), partageable
+/// en PDF à tout moment.
+///
+/// Le résumé (lib/domain/report_summary.dart) part des mesures quotidiennes,
+/// du profil de risque et des contrôles de la vue. Le PDF est construit par
+/// report_pdf.dart puis confié au partage Android : c'est l'utilisateur qui
+/// choisit à qui l'envoyer.
 /// Rien n'est envoyé sans le geste de l'utilisateur.
 class ReportScreen extends ConsumerStatefulWidget {
   const ReportScreen({super.key});

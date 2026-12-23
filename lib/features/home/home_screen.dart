@@ -14,6 +14,11 @@ import '../night_usage/night_usage_screen.dart';
 import '../pause/pause_screen.dart';
 
 /// Accueil : en-tête « ciel », score du jour, raccourcis et jauges.
+///
+/// Données lues : les mesures du jour (todayMetricsProvider) et le profil
+/// de risque (riskAssessmentProvider). Le score de 0 à 100 est calculé par
+/// dailyScore() dans lib/domain/daily_metrics.dart. Cet écran n'enregistre
+/// rien : il affiche et renvoie vers les outils.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 

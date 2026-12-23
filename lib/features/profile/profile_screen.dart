@@ -49,7 +49,7 @@ class ProfileScreen extends ConsumerWidget {
                         ),
                     const SizedBox(height: 8),
                     Text(
-                      tr("Test d'acuité conseillé tous les {0} jours.", [assessment.acuityTestIntervalDays]),
+                      tr('Contrôle rapide de la vue conseillé tous les {0} jours.', [assessment.acuityTestIntervalDays]),
                       style: text.bodySmall,
                     ),
                     const SizedBox(height: 8),

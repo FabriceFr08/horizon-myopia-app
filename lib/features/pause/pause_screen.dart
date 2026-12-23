@@ -10,6 +10,11 @@ import '../../l10n/tr.dart';
 
 /// Pause 20-20-20 guidée : 20 secondes à regarder au loin.
 /// Avec la caméra, le temps ne s'écoule que si l'on ne regarde pas l'écran.
+///
+/// Règle 20-20-20 : toutes les 20 minutes, regarder à 6 m (20 pieds)
+/// pendant 20 secondes, pour relâcher l'accommodation. Une pause terminée
+/// ajoute +1 aux pauses du jour (metricsRepository). Sans caméra ou sans
+/// autorisation, la pause fonctionne en simple minuteur.
 class PauseScreen extends ConsumerStatefulWidget {
   const PauseScreen({super.key});
 

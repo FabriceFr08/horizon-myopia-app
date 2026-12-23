@@ -108,12 +108,14 @@ class FaceTracker {
           await Future<void>.delayed(const Duration(milliseconds: 100));
           continue;
         }
-        final file = await c.takePicture();
+        final file = await c.takePicture().timeout(const Duration(seconds: 6));
         path = file.path;
         if (_closed) break;
         final bytes = await File(path).readAsBytes();
         final longSide = _jpegLongSide(bytes);
-        final faces = await _detector.processImage(InputImage.fromFilePath(path));
+        final faces = await _detector
+            .processImage(InputImage.fromFilePath(path))
+            .timeout(const Duration(seconds: 6));
         if (_closed) break;
         framesAnalysed++;
         if (faces.isNotEmpty) framesWithFace++;

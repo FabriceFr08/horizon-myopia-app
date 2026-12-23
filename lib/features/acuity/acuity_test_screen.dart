@@ -6,7 +6,6 @@ import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
 import '../../domain/acuity.dart';
-import '../../services/face_tracker.dart';
 import '../../state/providers.dart';
 import '../common/choice_group.dart';
 import 'acuity_common.dart';
@@ -16,8 +15,8 @@ enum _Phase { setup, placing, coverEye, testing, result }
 
 enum _Mode { voice, helper }
 
-/// Déroulement du test : préparation, mise en place à 3 m (vérifiée par la
-/// caméra si possible), œil droit puis œil gauche, résultat.
+/// Déroulement du test : préparation, mise en place à 3 m (mesurée par
+/// l'utilisateur), œil droit puis œil gauche, résultat.
 class AcuityTestScreen extends ConsumerStatefulWidget {
   const AcuityTestScreen({super.key});
 
@@ -27,17 +26,12 @@ class AcuityTestScreen extends ConsumerStatefulWidget {
 
 class _AcuityTestScreenState extends ConsumerState<AcuityTestScreen> {
   _Phase _phase = _Phase.setup;
-  _Mode _mode = _Mode.voice;
+  _Mode _mode = _Mode.helper;
 
   // Mise en place
   static const _placingSeconds = 15;
   int _countdown = 0;
   Timer? _timer;
-  FaceTracker? _tracker;
-  StreamSubscription<FaceSample>? _faceSub;
-  double? _distanceM;
-  int _inRangeSamples = 0;
-  bool _distanceVerified = false;
 
   // Test
   bool _rightEye = true; // on commence par l'œil droit
@@ -59,8 +53,6 @@ class _AcuityTestScreenState extends ConsumerState<AcuityTestScreen> {
   @override
   void dispose() {
     _timer?.cancel();
-    _faceSub?.cancel();
-    _tracker?.dispose();
     _speech.cancel();
     super.dispose();
   }
@@ -96,45 +88,15 @@ class _AcuityTestScreenState extends ConsumerState<AcuityTestScreen> {
       _countdown = _placingSeconds;
     });
 
-    // Vérification de la distance par la caméra (si le visage est détecté).
-    final tracker = FaceTracker(highResolution: true);
-    try {
-      await tracker.start();
-      _tracker = tracker;
-      _faceSub = tracker.samples.listen((s) {
-        final cal = ref.read(distanceCalibrationProvider).valueOrNull ?? 1;
-        final raw = s.rawDistanceCm;
-        final m = raw == null ? null : raw * cal / 100;
-        if (m != null && m >= 2.7 && m <= 3.3) {
-          _inRangeSamples++;
-          if (_inRangeSamples >= 3) _distanceVerified = true;
-        } else {
-          _inRangeSamples = 0;
-        }
-        if (mounted) setState(() => _distanceM = m);
-      });
-    } catch (_) {
-      await tracker.dispose();
-    }
-
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (t) {
       if (_countdown <= 1) {
         t.cancel();
-        _stopTracker();
         _coverEye();
       } else {
         setState(() => _countdown--);
       }
     });
-  }
-
-  Future<void> _stopTracker() async {
-    await _faceSub?.cancel();
-    _faceSub = null;
-    final t = _tracker;
-    _tracker = null;
-    await t?.dispose();
   }
 
   void _coverEye() {
@@ -194,7 +156,7 @@ class _AcuityTestScreenState extends ConsumerState<AcuityTestScreen> {
       rightLogMar: _rightResult!,
       leftLogMar: _leftResult!,
       mode: _mode == _Mode.voice ? 'voix' : 'aide',
-      distanceVerified: _distanceVerified,
+      distanceVerified: false,
     );
     final repo = await ref.read(acuityRepositoryProvider.future);
     await repo.add(result);
@@ -308,10 +270,10 @@ class _AcuityTestScreenState extends ConsumerState<AcuityTestScreen> {
           const SizedBox(height: 20),
           ChoiceGroup<_Mode>(
             title: tr('Comment répondre ?'),
-            helper: tr('Dis la direction des branches du « E » : « en haut », « en bas », « à gauche », « à droite ».'),
+            helper: tr('Le plus fiable : une autre personne, près du téléphone, appuie sur la flèche que tu indiques (en haut, en bas, à gauche, à droite). À voix haute, la reconnaissance vocale peut se tromper.'),
             options: {
+              _Mode.helper: tr('Une autre personne appuie (conseillé)'),
               _Mode.voice: tr('À voix haute'),
-              _Mode.helper: tr('Une autre personne appuie'),
             },
             value: _mode,
             onChanged: (m) => setState(() => _mode = m),
@@ -325,18 +287,10 @@ class _AcuityTestScreenState extends ConsumerState<AcuityTestScreen> {
     );
   }
 
-  Widget _buildPlacing(BuildContext context) {
-    final d = _distanceM;
-    final distanceText = _distanceVerified
-        ? tr('Distance vérifiée : 3 m')
-        : d == null
-            ? tr('Visage non détecté : place-toi à 3 m')
-            : tr('Distance estimée : {0} m', [d.toStringAsFixed(1).replaceAll('.', ',')]);
-    return _BigMessage(
-      title: tr('Recule à 3 mètres'),
-      subtitle: tr('{0}\nLe test commence dans {1} s', [distanceText, _countdown]),
-    );
-  }
+  Widget _buildPlacing(BuildContext context) => _BigMessage(
+        title: tr('Recule à 3 mètres'),
+        subtitle: tr('Environ 4 grands pas. Reste face à l’écran.\nLe test commence dans {0} s', [_countdown]),
+      );
 
   Widget _buildCoverEye(BuildContext context) => _BigMessage(
         title: _rightEye
@@ -450,18 +404,11 @@ class _AcuityTestScreenState extends ConsumerState<AcuityTestScreen> {
               padding: const EdgeInsets.all(16),
               child: Text(
                 consult
-                    ? tr('Ce résultat justifie de prendre rendez-vous avec un professionnel de la vision (ophtalmologiste ou optométriste). Ce n’est pas un diagnostic : beaucoup de causes simples peuvent l’expliquer.')
-                    : tr('Résultat dans la norme pour ce dépistage. Continue les bonnes habitudes et refais le test régulièrement.'),
+                    ? tr('Ce résultat justifie de prendre rendez-vous avec un professionnel de la vision (ophtalmologiste ou optométriste). Ce n’est pas un diagnostic : beaucoup de causes simples peuvent l’expliquer.\n\nEt dans tous les cas, un examen complet de la vue au moins une fois par an.')
+                    : tr('Résultat dans la norme pour ce dépistage. Attention : ce contrôle ne détecte pas tout (myopie légère, astigmatisme, hypermétropie…).\n\nFais quand même un examen complet de la vue au moins une fois par an chez un professionnel.'),
               ),
             ),
           ),
-          if (!_distanceVerified) ...[
-            const SizedBox(height: 8),
-            Text(
-              tr('La distance de 3 m n’a pas pu être vérifiée par la caméra : le résultat dépend de ta mise en place.'),
-              style: text.bodySmall,
-            ),
-          ],
           const SizedBox(height: 24),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(),
